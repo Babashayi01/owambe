@@ -1,0 +1,8 @@
+-- Reference copy of what is applied to the Owambe Supabase project (migration: reset_owambe_schema).
+-- Tables: vendors, bookings. Both have row-level security on.
+-- vendors: public read; owners may update only name, category, location, bio, price_from, image_url (not verified or rating).
+-- bookings: a couple creates and reads their own; the vendor who owns the booking reads it and may change only `status`.
+-- A trigger (handle_new_user) creates the vendors row when someone signs up with role = 'vendor'.
+-- Storage: public bucket 'vendor-photos' (5 MB, jpeg/png/webp); each user writes only inside their own <user id>/ folder.
+-- To rebuild from scratch, ask Claude to re-apply it, or recreate the tables in the Supabase SQL editor.
+-- bookings also has responded_at (auto-stamped by trigger on first reply) and status may be 'declined' (migration: booking_workflow_columns).

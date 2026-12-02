@@ -1,0 +1,19 @@
+// Downloads the design's photos into public/images (run once: node scripts/fetch-images.mjs)
+import { mkdir, writeFile } from 'node:fs/promises'
+const imgs = {
+ "hero": "https://lh3.googleusercontent.com/aida-public/AB6AXuDMSxOuU1ZQ6udcjT2JGN6RB_LZuh6U7qI5zWGB1Oso8oiSXfZI2TqTpnjMeo0LgDoNqmS4tjLdkYTET10Ng2KOihZFUjVNyuGhHbEXRMfnvgivdh3JgDWlTa9L1Bspb7bPZWz-XJ5HaUndhSPLW3TZCfpBb8Xl1VfWFFJlLS20nvSeuXIugWhrbsD5fo88u02EnotXqs1HrCblcXKW25dacC1VA7TNrbDcJCiNIUqypV8hXsfAhJOhonIIF02j5163auSurZChlK4",
+ "cat-catering": "https://lh3.googleusercontent.com/aida-public/AB6AXuDG1VGwiTWX5cSQw5pjx_e-DNrjt_OTXI670WDhaGpKuK-9p-7iokgGjY5W69fEofACv1yQqj74ZTlmgoI3y18kBdUd08b5UtehrPUYEYpZgYry-G3Tx7R9WqQ0WqQkqbDXTzotYulbXXUczB907-BD-yTWkQCpnvcS8RG95ygyGOz3SP5LlX_QuO68PxAFlpUQLVGUqfZNDgvJQtouPpoeq2cp6Fpr4aq8yNJ1uq5wXIBUKgIvhmbBACQXelITgMw4Q3O-hGIAZjo",
+ "cat-photography": "https://lh3.googleusercontent.com/aida-public/AB6AXuBgj1EVhtvWsoOP5BCZYca5DRmn3sRHZsD6HDkzeviFkYKdowzCCqiMgazapGVsJe7-rC40q2lnKlS0JOYM9dY2sabTW_CiwAKfFKy9prqXk-e2bsjry6DI7hOsJQH0SSYvvH75TfOP2liJrRBuqXpM8E8CshK9fawalH98t9qmT6WBsWvdfvFm9G2LeVtvpxp1FDm1MtmI-kKYe-wbGNPC1jjudbofEikWRNeSlyRvbUvKS62W6nRpYOjJ24K1VRzv7rmElvqjlhw",
+ "cat-mcs": "https://lh3.googleusercontent.com/aida-public/AB6AXuBDNHy77YVno_05-ZHz8Yi1ZJ3ZGWrBw-ipadBTISlRj5rd53OtnptSWbUMOiY3YbM07AQTI5EWAalKuv8_t4jjDAX-ByQejPh7jcbg_ntXmj-qCa4D0Mce-w_MAAdbSK7PjJxGRNMFQ-5Y9Tb0Ahj35JoRzdDaNBKsE8UcqKHA6q6pMhQQ0RcH6nA5YqQTHeO4qLRncVhTjc25ZHiHYHr1zga3kN_ZDb5rgXdr_oUjKoWSrDac900Sy9Qh6DGugZDjQP8WQwCm_Og",
+ "cat-aso-ebi": "https://lh3.googleusercontent.com/aida-public/AB6AXuBYmJlmiczIyydyIveYZyLrCqLhm7BMAfsgz1jlidqL_GlsGOsvlM86sA0JSmXSYJZa4hJHN1vZpqtbqMLlHZW5WPjgnUJCflfC-Iedlkcnl3XkgNS7uI1pSr0ZOOsTwlhmGR3aMjHkcw6hBCg0NDCimqJkVy1qsrIptSbvKi-46SpGOmDkgQBDSiaaqEFBuvnAYK9qCCP_FoI5TdqQnoNCpIi6FFJ2dJJFrBS1lUs8xWDSgCplathObTHeD7L2EhlEWpnLPMGycEo",
+ "vendor-1": "https://lh3.googleusercontent.com/aida-public/AB6AXuAkGRyyrWesG6FfsveayfGW_IYWBc9aKt8ExOkty06czlsuE0e6Be-JqnPn6YhWofHmvsriwdiKBNYr7cHNSBpBgQ-EjtYaUw4IGpxdCqNz_WlLRgpU3mHlVJbCgi2SLxWGmZlHXlDO9qYj74cU2XYZp6XtHnxtXD-UWKiW8KKesJWQ3kJXq7rmQuYd8Ex95cIRhTwa-sUv-6pA-SI7MbtexX_drCdC2cvlfuogQNTNe4vlAzBcGueGgvudNig0jY52xFU8fK8x3eU",
+ "vendor-2": "https://lh3.googleusercontent.com/aida-public/AB6AXuCTFQMTvJrJJSz4DYJzNUhqUrVC1KYQ1ls5W69Vq428Sf4bELpFokjuEepL2IiUDUNxgnYMqz9HaLg0otT9JgFmk4TY6stN1Q00j-zpAQfY0uMJa-xXmFsMTcX9V_VRF_iRcgyUgvXYqduoLPId2h1DAkv3hWbEfP-zI_UdnYSr0QTJD9H3RpUU5iLh7pcoV1BXCYWAy960vqqKUwuwIjECVl0nzjWfJQhKm2ieIQRbkIq8Xwxr2rp6mdnt3F7TSy6QzNt9kF_AgV4",
+ "vendor-3": "https://lh3.googleusercontent.com/aida-public/AB6AXuD3yjK40ZUJdtgiH4NloncwjQjgKuXTUL8fsVLxjbF5anCjruj0yN9VKXR3qKRM4PKx8AKKR0A9183S-e28DOLvHeeV--eaTBEFC79vCa3799tuyW-TM3oP9bm3CR_Nk01auqTxbPah1m2uis-sm1h-z8O8JyfE_5Ns2JknflvwZQgqrcQnT8vMdHQN1G0dJ0buV_k1Pc215PdnX11JzQ6wQV0ZTmnKWVi_jbO8SWpmAEPMjzy-Ysdc-_pKg6_XKU3Du7nibUDYaQM",
+ "vendor-4": "https://lh3.googleusercontent.com/aida-public/AB6AXuBE9_CnzQH_k4ACFe0Ldw9hH5CPIxDsVuwWaJ1S9V7PKeanKjP2MaKa8nEWl8EPuOrSkCLwTtR7lNeKYq3dl9fSc8yBfenNggQome1j-d6-ofzCzR45VMB7Q43m5KZYHlxu0AVPuH4zWAe8szm0BwvqWfm6d2w9mo2Zs1qLBy92AJsYDITBVvqER_e4PR45B8P9wjIYoVvzhQjyn5FVQPEUv6EWpZnlT57hQGUUKbu-UX9UrZqDNTWZa2D3YEu-IiJEx0Y4in856DQ"
+}
+await mkdir('public/images',{recursive:true})
+for (const [n,u] of Object.entries(imgs)) {
+  const r = await fetch(u)
+  if (!r.ok) { console.log('FAILED',n,r.status); continue }
+  await writeFile(`public/images/${n}.jpg`, Buffer.from(await r.arrayBuffer())); console.log('saved',n)
+}
