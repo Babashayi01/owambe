@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
+import { STATES } from '../lib/states.js'
 
 export default function Signup() {
   const { signUp } = useAuth(), nav = useNavigate(), [sp] = useSearchParams()
-  const [f, setF] = useState({ name: '', email: '', password: '', role: sp.get('role') === 'vendor' ? 'vendor' : 'couple', business: '', category: 'Catering' })
+  const [f, setF] = useState({ name: '', email: '', password: '', role: sp.get('role') === 'vendor' ? 'vendor' : 'couple', business: '', category: 'Catering', state: '' })
   const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [sent, setSent] = useState(false)
   const set = k => e => setF({ ...f, [k]: e.target.value })
   async function submit(e) {
@@ -25,7 +26,8 @@ export default function Signup() {
       <label className="block text-sm">Full name<input required className="input mt-1" value={f.name} onChange={set('name')} /></label>
       {f.role === 'vendor' && <>
         <label className="block text-sm">Business name<input required className="input mt-1" value={f.business} onChange={set('business')} /></label>
-        <label className="block text-sm">Category<select className="input mt-1" value={f.category} onChange={set('category')}>{['Catering','Photography','MCs','Aso-Ebi'].map(c => <option key={c}>{c}</option>)}</select></label></>}
+        <label className="block text-sm">Category<select className="input mt-1" value={f.category} onChange={set('category')}>{['Catering','Photography','MCs','Aso-Ebi'].map(c => <option key={c}>{c}</option>)}</select></label>
+        <label className="block text-sm">State<select required className="input mt-1" value={f.state} onChange={set('state')}><option value="">Choose your state</option>{STATES.map(s => <option key={s}>{s}</option>)}</select></label></>}
       <label className="block text-sm">Email<input required type="email" autoComplete="email" className="input mt-1" value={f.email} onChange={set('email')} /></label>
       <label className="block text-sm">Password<input required type="password" autoComplete="new-password" className="input mt-1" value={f.password} onChange={set('password')} /></label>
       <button disabled={busy} className="btn w-full">{busy ? 'Creating…' : 'Sign Up'}</button>

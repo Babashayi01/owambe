@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getVendor, getReviews } from '../lib/supabase.js'
-import { naira, Verified, VendorPhoto, Stars } from '../components.jsx'
+import { naira, Verified, VendorPhoto, Stars, placeOf } from '../components.jsx'
 
 const tiers = [['Intimate Gala', 1], ['Signature Owambe', 1.8], ['Royal Production', 3]]
 
@@ -15,7 +15,7 @@ export default function VendorProfile() {
     <div className="mt-6 flex flex-wrap justify-between gap-4">
       <div><span className="text-xs tracking-widest uppercase text-secondary">{v.category}</span>
         <h1 className="font-serif text-3xl sm:text-4xl">{v.name}</h1>
-        <p className="text-on-surface-variant mt-1">{v.location}{v.rating ? ` · ★ ${v.rating} (${v.review_count} review${v.review_count === 1 ? '' : 's'})` : ''}</p></div>
+        <p className="text-on-surface-variant mt-1">{placeOf(v)}{v.rating ? ` · ★ ${v.rating} (${v.review_count} review${v.review_count === 1 ? '' : 's'})` : ''}</p></div>
       <div className="flex items-start gap-3">{v.verified && <Verified />}<Link to={`/vendors/${v.id}/book`} className="btn">Request a Booking</Link></div>
     </div>
     <h2 className="font-serif text-2xl mt-10">The Heirloom Standard</h2>

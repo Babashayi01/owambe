@@ -3,6 +3,7 @@ import { NavLink, Outlet, Link, useOutletContext } from 'react-router-dom'
 import { getLeads, getMyVendor, saveVendorPhoto, updateVendor, setBookingStatus, getVendorPayments, getMyPayout, paymentsApi, getSettings, getMyCommission } from '../lib/supabase.js'
 import { useAuth } from '../auth.jsx'
 import { VendorPhoto, naira } from '../components.jsx'
+import { STATES } from '../lib/states.js'
 
 const nav = [['', 'Overview'], ['leads', 'Incoming Leads'], ['calendar', 'Calendar'], ['earnings', 'Earnings'], ['settings', 'Profile Settings']]
 const tone = { pending: 'bg-gold/20 text-secondary', reviewing: 'bg-surface-container', responded: 'bg-surface-container', confirmed: 'bg-green-100 text-green-800', declined: 'bg-red-50 text-error' }
@@ -92,7 +93,7 @@ export function Earnings() {
 export function Settings() {
   const { me, setMe } = useOutletContext()
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [f, setF] = useState(null), [saving, setSaving] = useState(false), [saved, setSaved] = useState('')
-  useEffect(() => { if (me) setF({ name: me.name || '', category: me.category, location: me.location || '', bio: me.bio || '', price_from: me.price_from ?? '' }) }, [me?.id])
+  useEffect(() => { if (me) setF({ name: me.name || '', category: me.category, location: me.location || '', state: me.state || '', bio: me.bio || '', price_from: me.price_from ?? '' }) }, [me?.id])
   if (!me || !f) return <p>Loading…</p>
   const set = k => e => { setF({ ...f, [k]: e.target.value }); setSaved('') }
   async function save(e) {
@@ -115,7 +116,8 @@ export function Settings() {
       <div className="grid sm:grid-cols-2 gap-4">
         <label className="text-sm">Business name<input required maxLength={80} className="input mt-1" value={f.name} onChange={set('name')} /></label>
         <label className="text-sm">Category<select className="input mt-1" value={f.category} onChange={set('category')}>{['Catering', 'Photography', 'MCs', 'Aso-Ebi'].map(c => <option key={c}>{c}</option>)}</select></label>
-        <label className="text-sm">Location<input maxLength={80} placeholder="e.g. Victoria Island, Lagos" className="input mt-1" value={f.location} onChange={set('location')} /></label>
+        <label className="text-sm">State<select required className="input mt-1" value={f.state} onChange={set('state')}><option value="">Choose your state</option>{STATES.map(s => <option key={s}>{s}</option>)}</select></label>
+        <label className="text-sm">Area or city<input maxLength={80} placeholder="e.g. Victoria Island" className="input mt-1" value={f.location} onChange={set('location')} /></label>
         <label className="text-sm">Starting price (₦)<input type="number" min="0" step="1000" className="input mt-1" value={f.price_from} onChange={set('price_from')} /></label></div>
       <label className="block text-sm">About your business<textarea rows="4" maxLength={600} className="input mt-1" placeholder="What makes your work special? Couples read this on your profile." value={f.bio} onChange={set('bio')} /><span className="text-xs text-on-surface-variant">{f.bio.length}/600</span></label>
       <div className="flex items-center gap-3"><button disabled={saving} className="btn">{saving ? 'Saving…' : 'Save changes'}</button>{saved && <p role="status" className="text-sm text-secondary">{saved}</p>}</div></form>

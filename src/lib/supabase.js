@@ -4,10 +4,10 @@ export const supabase = url && key ? createClient(url, key) : null
 
 // Sample data used until Supabase env vars are set, so the UI works out of the box.
 export const sample = [
-  { id:'1', name:'Dami Olukoya Studios', category:'Photography', location:'Victoria Island, Lagos', rating:4.9, price_from:850000, verified:true, bio:'Cinematic wedding photography.' },
-  { id:'2', name:'The Wedding Mall', category:'Photography', location:'Ikeja GRA, Lagos', rating:4.8, price_from:1200000, verified:true, bio:'Full-service wedding coverage.' },
-  { id:'3', name:'Zaphire Event Artistry', category:'Catering', location:'Victoria Island, Lagos', rating:4.9, price_from:1500000, verified:true, bio:'Architects of memories: Nigerian culinary heritage, modern presentation.' },
-  { id:'4', name:'MC Silvervoice', category:'MCs', location:'Abuja / Nationwide', rating:5.0, price_from:400000, verified:true, bio:'Master of ceremonies for grand Owambes.' },
+  { id:'1', name:'Dami Olukoya Studios', category:'Photography', location:'Victoria Island, Lagos', state:'Lagos', rating:4.9, price_from:850000, verified:true, bio:'Cinematic wedding photography.' },
+  { id:'2', name:'The Wedding Mall', category:'Photography', location:'Ikeja GRA, Lagos', state:'Lagos', rating:4.8, price_from:1200000, verified:true, bio:'Full-service wedding coverage.' },
+  { id:'3', name:'Zaphire Event Artistry', category:'Catering', location:'Victoria Island, Lagos', state:'Lagos', rating:4.9, price_from:1500000, verified:true, bio:'Architects of memories: Nigerian culinary heritage, modern presentation.' },
+  { id:'4', name:'MC Silvervoice', category:'MCs', location:'Abuja / Nationwide', state:'Abuja (FCT)', rating:5.0, price_from:400000, verified:true, bio:'Master of ceremonies for grand Owambes.' },
 ]
 
 const demoKey = 'owambe_demo_vendor' // demo mode only: the signed-in vendor's profile lives in this browser
@@ -36,7 +36,7 @@ function resize(file) {
 
 // Only these fields can be edited by a vendor (the database enforces the same list)
 export async function updateVendor(vendor, f) {
-  const fields = { name: f.name.trim(), category: f.category, location: f.location.trim(), bio: f.bio.trim(), price_from: f.price_from === '' ? null : Number(f.price_from) }
+  const fields = { name: f.name.trim(), category: f.category, location: f.location.trim(), state: f.state || null, bio: f.bio.trim(), price_from: f.price_from === '' ? null : Number(f.price_from) }
   if (!supabase) { const v = { ...demoVendor(), ...fields }; localStorage.setItem(demoKey, JSON.stringify(v)); return v }
   const { data, error } = await supabase.from('vendors').update(fields).eq('id', vendor.id).select().single()
   if (error) throw error
@@ -58,10 +58,11 @@ export async function saveVendorPhoto(vendor, file) {
   return url
 }
 
-export async function getVendors({ category, q } = {}) {
-  if (!supabase) return demoList().filter(v => (!category || v.category === category) && (!q || v.name.toLowerCase().includes(q.toLowerCase())))
+export async function getVendors({ category, q, state } = {}) {
+  if (!supabase) return demoList().filter(v => (!category || v.category === category) && (!state || v.state === state) && (!q || v.name.toLowerCase().includes(q.toLowerCase())))
   let r = supabase.from('vendors').select('*').order('rating', { ascending: false })
   if (category) r = r.eq('category', category)
+  if (state) r = r.eq('state', state)
   if (q) r = r.ilike('name', `%${q}%`)
   return (await r).data ?? []
 }

@@ -18,8 +18,8 @@ export function AuthProvider({ children }) {
 
   const api = {
     user,
-    async signUp({ email, password, name, role, business, category }) {
-      const meta = { full_name: name, role, business_name: business, category }
+    async signUp({ email, password, name, role, business, category, state }) {
+      const meta = { full_name: name, role, business_name: business, category, state }
       if (!supabase) { const u = { id: email, email, name, role }; localStorage.setItem(demoKey, JSON.stringify(u)); setUser(u); return { confirm: false } }
       const { data, error } = await supabase.auth.signUp({ email, password, options: { data: meta } })
       if (error) throw error

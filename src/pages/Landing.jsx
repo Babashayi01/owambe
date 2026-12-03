@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getVendors } from '../lib/supabase.js'
 import { VendorCard, Photo } from '../components.jsx'
+import { STATES } from '../lib/states.js'
 
 const cats = ['Catering','Photography','MCs','Aso-Ebi']
 const why = [['Rigorous Verification','Vendors earn the Owambe Verified badge after our team reviews their business, portfolio and client references.'],['Verified Reviews','Only couples with a confirmed booking can review a vendor, and only after their event has taken place.'],['Track Every Request','Follow each booking request and get notified the moment a vendor responds.']]
 
 export default function Landing() {
-  const [vendors, setVendors] = useState([]), [q, setQ] = useState(''), nav = useNavigate()
+  const [vendors, setVendors] = useState([]), [q, setQ] = useState(''), [state, setState] = useState(''), nav = useNavigate()
   useEffect(() => { getVendors().then(setVendors) }, [])
   return (<>
     <section className="relative bg-gradient-to-br from-primary to-primary-container text-white py-16 sm:py-28">
@@ -15,8 +16,9 @@ export default function Landing() {
       <div className="relative mx-auto max-w-7xl px-6">
         <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold max-w-2xl leading-tight">Verified Portfolios. Transparent Pricing. Real Bookings.</h1>
         <p className="mt-4 text-white/80">The Digital Heirloom of Nigerian Weddings.</p>
-        <form onSubmit={e => { e.preventDefault(); nav(`/vendors?q=${q}`) }} className="mt-8 flex flex-col sm:flex-row gap-2 bg-white rounded-xl p-2 max-w-xl">
+        <form onSubmit={e => { e.preventDefault(); nav(`/vendors?${new URLSearchParams({ ...(q && { q }), ...(state && { state }) })}`) }} className="mt-8 flex flex-col sm:flex-row gap-2 bg-white rounded-xl p-2 max-w-2xl">
           <input className="flex-1 px-3 text-on-surface outline-none" placeholder="What are you looking for?" value={q} onChange={e => setQ(e.target.value)} />
+          <select aria-label="State" className="px-3 py-2 text-on-surface bg-transparent outline-none border-t sm:border-t-0 sm:border-l border-outline-variant" value={state} onChange={e => setState(e.target.value)}><option value="">All of Nigeria</option>{STATES.map(s => <option key={s}>{s}</option>)}</select>
           <button className="btn">Explore</button>
         </form>
       </div></section>
