@@ -6,7 +6,7 @@ import FindVendors from './pages/FindVendors.jsx'
 import VendorProfile from './pages/VendorProfile.jsx'
 import RequestBooking from './pages/RequestBooking.jsx'
 import BookingStatus from './pages/BookingStatus.jsx'
-import VendorDashboard, { Overview, Leads, CalendarPage, Earnings, Settings } from './pages/VendorDashboard.jsx'
+import VendorDashboard, { Overview, Leads, CalendarPage, Earnings, Settings, Portfolio } from './pages/VendorDashboard.jsx'
 import MyBookings from './pages/MyBookings.jsx'
 import Bell from './Bell.jsx'
 import Footer from './Footer.jsx'
@@ -61,6 +61,7 @@ export default function App() {
         <Route index element={<Overview />} />
         <Route path="leads" element={<Leads />} />
         <Route path="calendar" element={<CalendarPage />} />
+        <Route path="portfolio" element={<Portfolio />} />
         <Route path="earnings" element={<Earnings />} />
         <Route path="settings" element={<Settings />} />
       </Route>

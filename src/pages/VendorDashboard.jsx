@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link, useOutletContext } from 'react-router-dom'
-import { getLeads, getMyVendor, saveVendorPhoto, updateVendor, setBookingStatus, getVendorPayments, getMyPayout, paymentsApi, getSettings, getMyCommission } from '../lib/supabase.js'
+import { getLeads, getMyVendor, saveVendorPhoto, updateVendor, setBookingStatus, getVendorPayments, getMyPayout, paymentsApi, getSettings, getMyCommission, getPortfolio, addPortfolioPhotos, updatePortfolioItem, deletePortfolioItem } from '../lib/supabase.js'
 import { useAuth } from '../auth.jsx'
 import { VendorPhoto, naira } from '../components.jsx'
 import { STATES } from '../lib/states.js'
 
-const nav = [['', 'Overview'], ['leads', 'Incoming Leads'], ['calendar', 'Calendar'], ['earnings', 'Earnings'], ['settings', 'Profile Settings']]
+const nav = [['', 'Overview'], ['leads', 'Incoming Leads'], ['calendar', 'Calendar'], ['portfolio', 'Portfolio'], ['earnings', 'Earnings'], ['settings', 'Profile Settings']]
 const tone = { pending: 'bg-gold/20 text-secondary', reviewing: 'bg-surface-container', responded: 'bg-surface-container', confirmed: 'bg-green-100 text-green-800', declined: 'bg-red-50 text-error' }
 const label = { pending: 'New', reviewing: 'In review', responded: 'Responded', confirmed: 'Confirmed', declined: 'Declined' }
 const fmt = d => new Date(d + 'T00:00').toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -146,4 +146,53 @@ function PayoutCard({ me, setMe }) {
           <div className="sm:col-span-2 flex gap-3"><button disabled={busy} className="btn">{busy ? 'Checking…' : 'Save payout account'}</button>{po && <button type="button" onClick={() => setEdit(false)} className="btn-o">Cancel</button>}</div></form>}
     {banksErr && !po && <p className="text-sm text-error">{banksErr}</p>}
     {msg.t && <p role="status" className={`text-sm ${msg.err ? 'text-error' : 'text-secondary'}`}>{msg.t}</p>}</div>)
+}
+
+const MAX_PHOTOS = 40
+
+function PortfolioCard({ item, onSaved, onDeleted }) {
+  const [edit, setEdit] = useState(false), [f, setF] = useState({ title: item.title || '', caption: item.caption || '', event_date: item.event_date || '' }), [busy, setBusy] = useState(''), [err, setErr] = useState('')
+  async function save(e) { e.preventDefault(); setBusy('save'); setErr(''); try { onSaved(await updatePortfolioItem(item.id, f)); setEdit(false) } catch (x) { setErr(x.message) } finally { setBusy('') } }
+  async function remove() { if (!window.confirm('Delete this photo from your portfolio?')) return; setBusy('del'); setErr(''); try { await deletePortfolioItem(item); onDeleted(item.id) } catch (x) { setErr(x.message); setBusy('') } }
+  return (<div className="card p-0 overflow-hidden">
+    <img src={item.image_url} alt={item.title || 'Portfolio photo'} loading="lazy" className="h-44 w-full object-cover" />
+    <div className="p-4 space-y-2 text-sm">
+      {edit ? <form onSubmit={save} className="space-y-2">
+          <input maxLength={80} placeholder="Title" aria-label="Title" className="input" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} />
+          <textarea rows="3" maxLength={500} placeholder="About this event or dish" aria-label="Caption" className="input" value={f.caption} onChange={e => setF({ ...f, caption: e.target.value })} />
+          <input type="date" aria-label="Event date" className="input" value={f.event_date} onChange={e => setF({ ...f, event_date: e.target.value })} />
+          <div className="flex gap-2"><button disabled={!!busy} className="btn">{busy === 'save' ? 'Saving…' : 'Save'}</button><button type="button" onClick={() => setEdit(false)} className="btn-o">Cancel</button></div></form>
+        : <>{item.title && <b className="block">{item.title}</b>}{item.event_date && <p className="text-xs text-on-surface-variant">{fmt(item.event_date)}</p>}{item.caption && <p className="text-on-surface-variant whitespace-pre-line">{item.caption}</p>}
+          {!item.title && !item.caption && <p className="text-xs text-on-surface-variant">No title or caption yet.</p>}
+          <div className="flex gap-2 pt-1"><button onClick={() => setEdit(true)} className="btn-o">Edit</button><button disabled={!!busy} onClick={remove} className="btn-o">{busy === 'del' ? 'Deleting…' : 'Delete'}</button></div></>}
+      {err && <p role="alert" className="text-error">{err}</p>}</div></div>)
+}
+
+export function Portfolio() {
+  const { me } = useOutletContext(), [items, setItems] = useState(null), [files, setFiles] = useState([]), [fileKey, setFileKey] = useState(0)
+  const [f, setF] = useState({ title: '', caption: '', event_date: '' }), [busy, setBusy] = useState(false), [msg, setMsg] = useState({ t: '', err: false })
+  useEffect(() => { if (me) getPortfolio(me.id).then(setItems) }, [me?.id])
+  if (!me || !items) return <p>Loading…</p>
+  async function add(e) {
+    e.preventDefault(); setMsg({ t: '', err: false })
+    if (!files.length) return setMsg({ t: 'Choose at least one photo.', err: true })
+    if (items.length + files.length > MAX_PHOTOS) return setMsg({ t: `You can have ${MAX_PHOTOS} photos. You have ${items.length}, so you can add ${MAX_PHOTOS - items.length} more.`, err: true })
+    setBusy(true)
+    try { const added = await addPortfolioPhotos(me, files, f); setItems([...added.slice().reverse(), ...items]); setFiles([]); setFileKey(k => k + 1); setF({ title: '', caption: '', event_date: '' }); setMsg({ t: `${added.length} photo${added.length > 1 ? 's' : ''} added. They now show on your public profile.`, err: false }) }
+    catch (x) { setMsg({ t: x.message, err: true }) } finally { setBusy(false) }
+  }
+  return (<><Head title="Portfolio" me={me} />
+    <form onSubmit={add} className="card space-y-4">
+      <div><h2 className="font-serif text-xl">Add to your portfolio</h2><p className="text-sm text-on-surface-variant mt-1">Show couples your best work: dishes, setups, weddings you have covered. Choose one or many photos. The title, caption and date apply to all the photos you add together, and you can edit each one afterwards.</p></div>
+      <label className="block text-sm">Photos (JPG, PNG or WebP)<input key={fileKey} type="file" accept="image/*" multiple className="input mt-1" onChange={e => setFiles([...e.target.files])} /></label>
+      {files.length > 0 && <p className="text-xs text-on-surface-variant">{files.length} photo{files.length > 1 ? 's' : ''} selected</p>}
+      <div className="grid sm:grid-cols-2 gap-4">
+        <label className="text-sm">Title (optional)<input maxLength={80} placeholder="e.g. Jollof and grilled platter, Adeola's wedding" className="input mt-1" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></label>
+        <label className="text-sm">Event date (optional)<input type="date" className="input mt-1" value={f.event_date} onChange={e => setF({ ...f, event_date: e.target.value })} /></label></div>
+      <label className="block text-sm">Caption (optional)<textarea rows="3" maxLength={500} placeholder="Tell couples about this event or dish: guests, venue, what you provided" className="input mt-1" value={f.caption} onChange={e => setF({ ...f, caption: e.target.value })} /></label>
+      {msg.t && <p role="status" className={`text-sm ${msg.err ? 'text-error' : 'text-secondary'}`}>{msg.t}</p>}
+      <div className="flex flex-wrap items-center gap-3"><button disabled={busy} className="btn">{busy ? 'Uploading…' : 'Add to portfolio'}</button><span className="text-xs text-on-surface-variant">{items.length} of {MAX_PHOTOS} photos used. Only upload photos you own or have permission to show.</span></div></form>
+    <h2 className="font-serif text-2xl mt-8 mb-3">Your portfolio</h2>
+    {items.length ? <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{items.map(it => <PortfolioCard key={it.id} item={it} onSaved={u => setItems(items.map(x => x.id === u.id ? u : x))} onDeleted={id => setItems(items.filter(x => x.id !== id))} />)}</div>
+      : <Empty title="No portfolio photos yet">Add photos above. Vendors with a portfolio get far more booking requests.</Empty>}</>)
 }

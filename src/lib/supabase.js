@@ -190,3 +190,34 @@ export async function adminApi(action, extra = {}) {
   if (error) { let m = 'Something went wrong.'; try { m = (await error.context.json()).error || m } catch { /* keep default */ } throw new Error(m) }
   return data
 }
+
+// ---- Vendor portfolio (photos with an optional title, caption and event date)
+export async function getPortfolio(vendorId) {
+  if (!supabase) return []
+  return (await supabase.from('portfolio_items').select('*').eq('vendor_id', vendorId).order('created_at', { ascending: false })).data ?? []
+}
+export async function addPortfolioPhotos(vendor, files, meta) {
+  if (!supabase) throw new Error('Connect Supabase to add portfolio photos.')
+  const added = []
+  for (const file of files) {
+    const blob = await resize(file)
+    const path = `${vendor.owner_id}/portfolio/${crypto.randomUUID()}.jpg`
+    const up = await supabase.storage.from('vendor-photos').upload(path, blob, { contentType: 'image/jpeg' })
+    if (up.error) throw new Error('Could not upload one of the photos. Please try again.')
+    const image_url = supabase.storage.from('vendor-photos').getPublicUrl(path).data.publicUrl
+    const { data, error } = await supabase.from('portfolio_items').insert({ vendor_id: vendor.id, image_url, storage_path: path, title: meta.title?.trim() || null, caption: meta.caption?.trim() || null, event_date: meta.event_date || null }).select().single()
+    if (error) { await supabase.storage.from('vendor-photos').remove([path]); throw new Error(error.message) }
+    added.push(data)
+  }
+  return added
+}
+export async function updatePortfolioItem(id, f) {
+  const { data, error } = await supabase.from('portfolio_items').update({ title: f.title.trim() || null, caption: f.caption.trim() || null, event_date: f.event_date || null }).eq('id', id).select().single()
+  if (error) throw new Error(error.message)
+  return data
+}
+export async function deletePortfolioItem(item) {
+  const { error } = await supabase.from('portfolio_items').delete().eq('id', item.id)
+  if (error) throw new Error(error.message)
+  await supabase.storage.from('vendor-photos').remove([item.storage_path])
+}
