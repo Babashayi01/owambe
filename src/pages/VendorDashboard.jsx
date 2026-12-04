@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, Link, useOutletContext } from 'react-router-dom'
 import { getLeads, getMyVendor, saveVendorPhoto, updateVendor, setBookingStatus, getVendorPayments, getMyPayout, paymentsApi, getSettings, getMyCommission, getPortfolio, addPortfolioPhotos, updatePortfolioItem, deletePortfolioItem } from '../lib/supabase.js'
 import { useAuth } from '../auth.jsx'
-import { VendorPhoto, naira } from '../components.jsx'
+import { VendorPhoto, naira, useScrollActive } from '../components.jsx'
 import { STATES } from '../lib/states.js'
 
 const nav = [['', 'Overview'], ['leads', 'Incoming Leads'], ['calendar', 'Calendar'], ['portfolio', 'Portfolio'], ['earnings', 'Earnings'], ['settings', 'Profile Settings']]
@@ -12,12 +12,13 @@ const fmt = d => new Date(d + 'T00:00').toLocaleDateString('en-NG', { day: 'nume
 const Empty = ({ title, children }) => <div className="card text-center py-10"><h3 className="font-serif text-xl">{title}</h3><p className="text-sm text-on-surface-variant mt-2 max-w-md mx-auto">{children}</p></div>
 
 export default function VendorDashboard() {
+  const navRef = useRef(null); useScrollActive(navRef)
   const { user } = useAuth(), [leads, setLeads] = useState(null), [me, setMe] = useState(null)
   useEffect(() => { getMyVendor(user).then(async v => { setMe(v); setLeads(v ? await getLeads(v.id) : []) }) }, [user])
-  const cls = ({ isActive }) => `px-3 py-2 rounded-lg ${isActive ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container'}`
-  return (<div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10 grid md:grid-cols-[220px_1fr] gap-8">
-    <aside className="card h-fit"><b className="font-serif text-lg block mb-3">Vendor Hub</b>
-      <nav className="flex md:flex-col gap-1 text-sm overflow-x-auto whitespace-nowrap">{nav.map(([p, l]) => <NavLink key={l} to={`/dashboard/${p}`} end={p === ''} className={cls}>{l}</NavLink>)}</nav></aside>
+  const cls = ({ isActive }) => `px-3 py-2.5 rounded-lg shrink-0 ${isActive ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container'}`
+  return (<div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-[minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)] gap-4 md:gap-8">
+    <aside className="card h-fit min-w-0 p-2 md:p-6"><b className="font-serif text-lg mb-3 hidden md:block">Vendor Hub</b>
+      <nav ref={navRef} className="flex md:flex-col gap-1 text-sm overflow-x-auto whitespace-nowrap">{nav.map(([p, l]) => <NavLink key={l} to={p ? `/dashboard/${p}` : '/dashboard'} end={p === ''} className={cls}>{l}</NavLink>)}</nav></aside>
     <section className="min-w-0"><Outlet context={{ me, setMe, leads: leads ?? [], setLeads, loading: leads === null }} /></section>
   </div>)
 }
@@ -31,7 +32,7 @@ export function Overview() {
   return (<><Head title="Welcome Back" me={me} />
     {me?.suspended && <div role="alert" className="card mb-4 text-sm bg-red-50 text-error">Your listing is currently hidden from the site. Please contact Owambe at owambe001@gmail.com.</div>}
     <div className="grid sm:grid-cols-3 gap-4">{stats.map(([l, v, s]) => <div key={l} className="card"><p className="text-sm text-on-surface-variant">{l}</p><p className="font-serif text-3xl">{loading ? '…' : v}</p><p className="text-xs text-secondary">{s}</p></div>)}</div>
-    <div className="flex justify-between items-center mt-8 mb-3"><h2 className="font-serif text-2xl">Latest requests</h2><Link to="/dashboard/leads" className="text-sm text-primary font-semibold">See all</Link></div>
+    <div className="flex justify-between items-center mt-8 mb-3"><h2 className="font-serif text-2xl">Latest requests</h2><Link to="/dashboard/leads" className="text-sm text-primary font-semibold py-2">See all</Link></div>
     {leads.length ? <LeadList items={leads.slice(0, 3)} readOnly /> : <Empty title="No requests yet">When couples send you a booking request it will show up here.</Empty>}</>)
 }
 

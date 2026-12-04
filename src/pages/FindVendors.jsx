@@ -11,14 +11,14 @@ export default function FindVendors() {
   const update = (k, v) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n, { replace: true }) } // change one filter, keep the others
   const sorted = [...list].sort((a, b) => sort === 'low' ? a.price_from - b.price_from : sort === 'high' ? b.price_from - a.price_from : b.rating - a.rating)
   return (<div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10 grid md:grid-cols-[250px_1fr] gap-8">
-    <aside className="card h-fit space-y-4">
-      <h3 className="font-serif text-lg">Refine Search</h3>
+    <aside className="card h-fit grid grid-cols-2 md:grid-cols-1 gap-3 p-4 md:p-6">
+      <h3 className="font-serif text-lg hidden md:block">Refine Search</h3>
       <select className="input" value={category} onChange={e => update('category', e.target.value)}>
         <option value="">All categories</option>{['Catering','Photography','MCs','Aso-Ebi'].map(c => <option key={c}>{c}</option>)}</select>
       <select aria-label="State" className="input" value={state} onChange={e => update('state', e.target.value)}>
         <option value="">All of Nigeria</option>{STATES.map(s => <option key={s}>{s}</option>)}</select>
-      <input className="input" placeholder="Search name" value={q} onChange={e => update('q', e.target.value)} />
-      {(category || state || q) && <button onClick={() => setSp({}, { replace: true })} className="text-sm text-primary font-semibold">Clear filters</button>}
+      <input className="input col-span-2 md:col-span-1" placeholder="Search name" value={q} onChange={e => update('q', e.target.value)} />
+      {(category || state || q) && <button onClick={() => setSp({}, { replace: true })} className="col-span-2 md:col-span-1 text-left text-sm text-primary font-semibold py-2">Clear filters</button>}
     </aside>
     <section>
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3 mb-6">

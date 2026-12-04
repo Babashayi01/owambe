@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { adminApi } from '../lib/supabase.js'
-import { naira, Stars } from '../components.jsx'
+import { naira, Stars, useScrollActive } from '../components.jsx'
 
 const nav = [['', 'Overview'], ['vendors', 'Vendors'], ['users', 'Users'], ['bookings', 'Bookings'], ['reviews', 'Reviews'], ['payments', 'Payments']]
 const fmt = d => d ? new Date(d).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
@@ -28,11 +28,12 @@ const Wait = ({ d }) => d.err ? <p role="alert" className="text-sm text-error">{
 const H1 = ({ children }) => <h1 className="font-serif text-3xl sm:text-4xl mb-6">{children}</h1>
 
 export function AdminLayout() {
-  const cls = ({ isActive }) => `px-3 py-2 rounded-lg ${isActive ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container'}`
-  return (<div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10 grid md:grid-cols-[220px_1fr] gap-8">
-    <aside className="card h-fit"><b className="font-serif text-lg block mb-3">Admin</b>
-      <nav className="flex md:flex-col gap-1 text-sm overflow-x-auto whitespace-nowrap">
-        {nav.map(([p, l]) => <NavLink key={l} to={`/admin/${p}`} end={p === ''} className={cls}>{l}</NavLink>)}
+  const navRef = useRef(null); useScrollActive(navRef)
+  const cls = ({ isActive }) => `px-3 py-2.5 rounded-lg shrink-0 ${isActive ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container'}`
+  return (<div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-[minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)] gap-4 md:gap-8">
+    <aside className="card h-fit min-w-0 p-2 md:p-6"><b className="font-serif text-lg mb-3 hidden md:block">Admin</b>
+      <nav ref={navRef} className="flex md:flex-col gap-1 text-sm overflow-x-auto whitespace-nowrap">
+        {nav.map(([p, l]) => <NavLink key={l} to={p ? `/admin/${p}` : '/admin'} end={p === ''} className={cls}>{l}</NavLink>)}
         <a href="https://dashboard.mailerlite.com" target="_blank" rel="noopener noreferrer" className="px-3 py-2 text-on-surface-variant hover:text-primary">Newsletter ↗</a></nav></aside>
     <section className="min-w-0"><Outlet /></section></div>)
 }

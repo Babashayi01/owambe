@@ -36,7 +36,7 @@ function Header() {
       <button className="p-2 -mr-2" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">{open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M3 6h18M3 12h18M3 18h18" />}</svg></button></div>
     </div>
-    {open && <div className="md:hidden border-t border-outline-variant/50 bg-surface px-4 py-4 flex flex-col gap-4 text-sm">
+    {open && <div className="md:hidden border-t border-outline-variant/50 bg-surface px-4 py-2 flex flex-col text-sm [&>*]:py-3">
       {links.map(([to, l]) => <Link key={l} to={to} onClick={close}>{l}</Link>)}
       {mine && <Link to="/bookings" onClick={close}>My Bookings</Link>}
       {user?.isAdmin && <Link to="/admin" onClick={close}>Admin</Link>}

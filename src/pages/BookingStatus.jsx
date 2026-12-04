@@ -40,7 +40,7 @@ function ReviewBox({ b, rv, setRv }) {
   const today = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in the visitor's timezone
   if (rv === undefined) return null
   if (rv) return <div className="card mt-6"><b className="font-serif text-lg">Your review</b><div className="mt-1"><Stars n={rv.rating} /></div>{rv.body && <p className="text-sm text-on-surface-variant mt-2 whitespace-pre-line">{rv.body}</p>}</div>
-  if (b.event_date > today) return <div className="card mt-6 text-sm text-on-surface-variant">You'll be able to review {b.vendors?.name} after your event on {b.event_date}.</div>
+  if (b.event_date > today) return <div className="card mt-6 text-sm text-on-surface-variant">You'll be able to review {b.vendors?.name} after your event on {new Date(b.event_date + 'T00:00').toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })}.</div>
   async function submit(e) {
     e.preventDefault(); if (!n) return setErr('Please choose a star rating.')
     setBusy(true); setErr('')
@@ -63,13 +63,13 @@ export default function BookingStatus() {
   const cur = idx[b.status] ?? 1
   return (<div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10">
     <p className="text-sm text-on-surface-variant"><Link to="/bookings" className="text-primary font-semibold">My Bookings</Link> / Ref #{b.ref ?? id}</p>
-    <h1 className="font-serif text-4xl mt-2">{b.status === 'declined' ? 'Request declined' : 'Request Sent!'}</h1>
+    <h1 className="font-serif text-4xl mt-2">{b.status === 'declined' ? 'Request declined' : b.status === 'confirmed' ? 'Booking confirmed!' : 'Request Sent!'}</h1>
     <p className="text-on-surface-variant mt-2">{b.status === 'declined' ? <><b>{b.vendors?.name}</b> can't take this date. Browse other vendors to find a match.</> : <>We've sent your requirements to <b>{b.vendors?.name}</b>.</>}</p>
     <div className="card mt-8 space-y-6">{steps.map(([t, d], i) => (
-      <div key={t} className="flex gap-4"><div className={`h-8 w-8 rounded-full grid place-items-center text-sm ${i <= cur ? 'bg-primary text-white' : 'bg-surface-container'}`}>{i < cur ? '✓' : i + 1}</div>
+      <div key={t} className="flex gap-4"><div className={`h-8 w-8 shrink-0 rounded-full grid place-items-center text-sm ${i <= cur ? 'bg-primary text-white' : 'bg-surface-container'}`}>{i < cur || b.status === 'confirmed' ? '✓' : i + 1}</div>
         <div><b>Step {i + 1} · {t}</b>{i === cur && <span className="ml-2 text-xs text-secondary">Active</span>}<p className="text-sm text-on-surface-variant">{d}</p></div></div>))}</div>
     {b.status === 'confirmed' && <PaymentBox b={b} />}
     {b.status === 'confirmed' && <ReviewBox b={b} rv={rv} setRv={setRv} />}
-    <div className="card mt-6 text-sm">{b.event_date} · {b.guests} guests</div>
+    <div className="card mt-6 text-sm">{new Date(b.event_date + 'T00:00').toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })} · {b.guests} guests</div>
   </div>)
 }
